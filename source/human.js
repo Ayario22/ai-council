@@ -21,7 +21,7 @@ const SIT={
  chest:H([.05,1.0,.155],[-.9,.25,.1],[0,0,-1],.25),chop:H([.15,.98,.38],[-.1,.15,1],[-1,0,0],.15),pinch:H([.14,1.06,.34],[-.2,.5,.8],[-.6,-.3,.4],.75,.95),
  chin:H([.045,1.05,.155],[-.25,.95,-.02],[0,.05,-1],1.0,.5),shrug:H([.31,.98,.25],[.5,.25,.75],[-.1,1,0],.3,.15),wave:H([.27,1.06,.33],[.1,.6,.7],[0,-.2,1],.2)};
 const STAND={
- clasp:H([.045,.985,.175],[-.62,-.74,.1],[0,0,-1],.55),side:H([.255,.95,.03],[.0,-1,.1],[-1,0,0],.4),ear:H([.10,1.57,.035],[-.15,.95,-.1],[-1,0,0],.9,.25),
+ clasp:H([.05,.99,.08],[-.62,-.74,.1],[0,0,-1],.42),side:H([.255,.95,.03],[.0,-1,.1],[-1,0,0],.4),ear:H([.10,1.57,.035],[-.15,.95,-.1],[-1,0,0],.9,.25),
  cuff:H([.06,1.10,.25],[-.9,.05,.3],[0,-.5,-1],.6),back:H([.10,.99,-.14],[-.6,-.7,-.1],[0,0,1],.5),
  open:H([.25,1.22,.28],[.25,.1,.9],[-.5,.85,.1],.3,.15),offer:H([.2,1.18,.36],[.05,.05,1],[-.3,1,0],.28,.12),point:H([.2,1.28,.36],[.1,.1,1],[-.3,-.9,0],1.25,.05),
  chest:H([.06,1.4,.16],[-.9,.25,.1],[0,0,-1],.3),chop:H([.17,1.2,.33],[-.05,.1,1],[-1,0,0],.18),tie:H([.02,1.36,.15],[-.5,.75,.1],[0,0,-1],.8)};
@@ -77,7 +77,7 @@ function bindBones(B){
  }
 }
 // light goes a little way into real skin and comes back red; this is what stops faces looking like plastic
-function skin(m,bump){m.roughness=.46;m.envMapIntensity=.52;m.bumpMap=bump;m.bumpScale=1.35;m.onBeforeCompile=h=>{
+function skin(m,bump){m.roughness=.54;m.metalness=0;m.envMapIntensity=.38;m.bumpMap=bump;m.bumpScale=1.85;m.onBeforeCompile=h=>{
  h.fragmentShader=h.fragmentShader.replace('#include <lights_physical_pars_fragment>',T.ShaderChunk.lights_physical_pars_fragment.replace('vec3 irradiance = dotNL * directLight.color;','vec3 irradiance = dotNL * directLight.color; float ndl = dot( geometryNormal, directLight.direction ); vec3 soft = saturate( ( vec3( ndl ) + vec3( .42, .16, .09 ) ) / ( 1. + vec3( .42, .16, .09 ) ) ); reflectedLight.directDiffuse += max( soft - vec3( dotNL ), 0. ) * directLight.color * BRDF_Lambert( material.diffuseColor ) * vec3( 1., .62, .5 );'))
  .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor = clamp( roughnessFactor + ( texture2D( bumpMap, vBumpMapUv ).r - .5 ) * -.35, .3, .8 );')}}
 export class Human{
@@ -86,9 +86,9 @@ export class Human{
   this.B={};this.M={};gltf.scene.traverse(x=>{
    if(x.isBone)this.B[x.name]=x;
    if(x.isMesh){x.frustumCulled=false;x.castShadow=!/Lash|Brow|Teeth|Tongue|Eye/.test(x.material.name);x.receiveShadow=/Skin|Suit/.test(x.material.name);if(/Teeth|Tongue/.test(x.material.name))(this.mouth??=[]).push(x);const m=x.material;
-    if(/Hair|Brow|Lash/.test(m.name)){m.transparent=false;m.alphaTest=m.name==='Hair'?.38:.3;m.side=T.DoubleSide;m.alphaToCoverage=true;m.depthWrite=true}
-    if(m.name==='Eye'){m.transparent=true;m.roughness=.08;m.envMapIntensity=1.6}
-    if(m.name==='Skin')skin(m,o.bump);if(m.name==='Suit'){const suit=new T.MeshPhysicalMaterial({name:'Suit',map:m.map,color:m.color?m.color.clone():new T.Color(0x141418),roughness:.82,metalness:0,envMapIntensity:.32,bumpMap:o.weave,bumpScale:.72,roughnessMap:o.weave,sheen:.16,sheenRoughness:.78,sheenColor:new T.Color(0x2a2c31)});x.material=suit}if(m.name==='Hair'){m.roughness=.5;m.envMapIntensity=.7;m.bumpMap=m.map;m.bumpScale=2.2}
+    if(/Hair|Brow|Lash/.test(m.name)){m.transparent=false;m.alphaTest=m.name==='Hair'?.22:.28;m.side=T.DoubleSide;m.alphaToCoverage=true;m.depthWrite=true}
+    if(m.name==='Eye'){m.transparent=true;m.roughness=.18;m.metalness=0;m.envMapIntensity=.85;m.color=new T.Color(0xffffff)}
+    if(m.name==='Skin')skin(m,o.bump);if(m.name==='Suit'){m.roughness=.91;m.metalness=0;m.envMapIntensity=.18;m.bumpMap=o.weave;m.bumpScale=.42}if(m.name==='Hair'){m.roughness=.62;m.metalness=0;m.envMapIntensity=.28;m.bumpMap=null;m.bumpScale=0}
     if(x.morphTargetDictionary){ // faces move on the processor, only the points that change, so a small laptop keeps up
      const g=x.geometry=x.geometry.clone(),d=x.morphTargetDictionary,pos=g.attributes.position,n=pos.count,base=new Float32Array(n*3);for(let i=0;i<n;i++){base[i*3]=pos.getX(i);base[i*3+1]=pos.getY(i);base[i*3+2]=pos.getZ(i)}
      const at=new T.BufferAttribute(base.slice(),3).setUsage(T.DynamicDrawUsage),f={mesh:x,base,at,val:[],old:[],sets:[]};
@@ -97,7 +97,7 @@ export class Human{
   bindBones(this.B);
   this.rest={};for(const [k,b] of Object.entries(this.B))this.rest[k]=b.quaternion.clone();
   this.hipY=this.B.Hips?this.B.Hips.position.y:.535;this.hipZ=this.B.Hips?this.B.Hips.position.z:0;
-  this.root.updateMatrixWorld(true);this.setupHands();
+  this.root.updateMatrixWorld(true);this.setupHands();this.keepHead();
   const P=this.P=o.stand?STAND:SIT,home=o.stand?'clasp':'rest';this.home=home;this.hand={};
   for(const s of ['L','R'])this.hand[s]={name:home,pos:new Spring3(this.mir(P[home].p,s),1.5,.82),f:new Spring3(this.mir(P[home].f,s),1.7,.9),n:new Spring3(this.mir(P[home].n,s),1.7,.9),c:new Spring(.4,2.2),i:new Spring(.4,2.4),until:0};
   this.lean=new Spring(o.stand?0:.07,.45);this.side=new Spring(0,.4);this.twist=new Spring(0,.55);this.slump=new Spring(0,.4);
@@ -106,6 +106,12 @@ export class Human{
   this.gaze=V(0,1.2,0);this.focus=null;this.aside=null;this.nextBlink=rnd(.4,3.2+o.n*.35);this.blinkT=9;this.blinkDur=.27;this.nextGaze=rnd(.4,2.4+o.n*.2);this.nextPose=rnd(1.2,5+o.n*.4);this.nextMove=rnd(1.1,6+o.n*.3);this.breath=this.seed*.37+o.n*1.13;this.breathHz=rnd(.92,1.12);this.vis={};this.say=null;this.working=false;this.queue=[];if(o.stand){this.t=0;this.pose('clasp','LR',0)}
  }
  mir(v,s){return s==='L'?v.clone():V(-v.x,v.y,v.z)}
+ keepHead(){
+  this.root.traverse(x=>{if(!x.isMesh)return;const n=x.material?.name||'';if(/Skin|Hair|Eye|Brow|Lash/.test(n))x.visible=true});
+  if(this.id!=='gemini'||!this.B.Head||this.B.Head.getObjectByName('HairCap'))return;
+  const cap=new T.Mesh(new T.SphereGeometry(.108,28,18,0,Math.PI*2,0,Math.PI*.56),new T.MeshStandardMaterial({name:'Hair',color:0x1b1612,roughness:.7,metalness:0,envMapIntensity:.25}));
+  cap.name='HairCap';cap.position.set(0,.078,-.012);cap.rotation.x=.18;cap.castShadow=true;cap.receiveShadow=true;this.B.Head.add(cap);
+ }
  setupHands(){ // learn which way each finger bends from the body itself
   this.curl={L:[],R:[]};for(const [s,w] of [['L','Left'],['R','Right']]){
    if(!this.B[w+'Hand']||!this.B[w+'HandMiddle1']||!this.B[w+'HandIndex1']||!this.B[w+'HandPinky1'])continue;
@@ -149,7 +155,7 @@ export class Human{
   if(this.working||r<.3)this.pose('type','LR',rnd(4,9),1.4);else if(r<.45)this.pose('chin','R',rnd(3,7),1.1);else if(r<.6)this.pose('fold','LR',rnd(5,10),1);else if(r<.68)this.pose('steeple','LR',rnd(3,6),1);else if(r<.78)this.pose('lap','LR',rnd(4,8),.9);else this.pose(pick(['rest','wide']),pick(['L','R','LR']),rnd(4,9),.9)}
  turnK(k,axis,ang){const b=this.B[k];if(b&&b.parent)this.turn(b,axis,ang)}
  update(dt,t,world){
-  this.t=t;const B=this.B,S=this.say,X=a2.set(1,0,0).applyQuaternion(this.root.quaternion).clone(),Y=V(0,1,0),Z=V(0,0,1).applyQuaternion(this.root.quaternion),n=k=>noise(t*(.82+this.n*.03),this.seed+k);
+  this.t=t;if((this.fr||0)%20===0)this.keepHead();const B=this.B,S=this.say,X=a2.set(1,0,0).applyQuaternion(this.root.quaternion).clone(),Y=V(0,1,0),Z=V(0,0,1).applyQuaternion(this.root.quaternion),n=k=>noise(t*(.82+this.n*.03),this.seed+k);
   for(const k of ['Spine','Spine1','Spine2','Neck','Head','Jaw','LeftShoulder','RightShoulder','LeftArm','RightArm','LeftForeArm','RightForeArm','LeftHand','RightHand','LeftUpLeg','RightUpLeg','LeftLeg','RightLeg','LeftFoot','RightFoot','LeftEye','RightEye'])if(B[k]&&this.rest[k])B[k].quaternion.copy(this.rest[k]);
   // posture drifts and resets like a person in a chair, never a loop
   if(t>this.nextPose){this.nextPose=t+rnd(4.5,12);this.lean.to=this.stand?rnd(-.02,.03):S?rnd(.1,.2):pick([.05,.09,.16,-.07]);this.side.to=rnd(-.07,.07);this.slump.to=rnd(0,.07);this.tilt.to=rnd(-.1,.1);if(this.stand)this.sway.to=rnd(-1,1)}
@@ -184,7 +190,7 @@ export class Human{
    if(!this.stand)hit.y=Math.max(hit.y,.6+.195*clamp((hit.z-.24)/.07,0,1));else if(hit.y<1.4){const e=(hit.z-.02)/.145;if(e*e<1)hit.x=g*Math.max(g*hit.x,.25*Math.sqrt(1-e*e)*clamp((1.4-hit.y)/.1,0,1))}
    this.reach(B[w+'Arm'],B[w+'ForeArm'],B[w+'Hand'],this.root.localToWorld(hit),X.clone().multiplyScalar(g*(h.name==='ear'?.9:.62)).addScaledVector(Y,-.8).addScaledVector(Z,-.35));
    if(B[w+'HandMiddle1']&&B[w+'HandIndex1']&&B[w+'HandPinky1'])this.orient(s,f.applyQuaternion(this.root.quaternion).clone(),nn.applyQuaternion(this.root.quaternion).clone());
-   const c=h.c.step(dt),ix=h.i.step(dt);for(const k of this.curl[s]){let v=(k.k==='Index'?ix:c*(k.k==='Pinky'?1.12:k.k==='Ring'?1.05:1))*(k.i===1?.75:k.i===2?1:.65)+n(k.ph)*.03;if(typing&&k.i===1)v+=Math.max(0,Math.sin(t*(9+k.ph)+k.ph*5))*.3;if(k.k==='Thumb')v=c*.35;k.b.quaternion.copy(k.r).multiply(q1.setFromAxisAngle(k.ax,v))}}
+   const c=clamp(h.c.step(dt),0,.72),ix=clamp(h.i.step(dt),0,.8);for(const k of this.curl[s]){let v=(k.k==='Index'?ix:c*(k.k==='Pinky'?1.08:k.k==='Ring'?1.03:1))*(k.i===1?.7:k.i===2?.92:.58)+n(k.ph)*.02;if(typing&&k.i===1)v+=Math.max(0,Math.sin(t*(9+k.ph)+k.ph*5))*.22;if(k.k==='Thumb')v=c*.28;k.b.quaternion.copy(k.r).multiply(q1.setFromAxisAngle(k.ax,clamp(v,0,1.05)))}}
   // face
   if(t>this.nextBlink){this.blinkT=0;const dbl=Math.random()<MOTION.doubleBlink;this.blinkDur=MOTION.blinkClose+MOTION.blinkHold+MOTION.blinkOpen+(dbl?.2:0);this.nextBlink=t+(dbl?rnd(.34,.48):rnd(MOTION.blinkGapMin,MOTION.blinkGapMax))}
   this.blinkT+=dt;const bt=this.blinkT,c0=MOTION.blinkClose,h0=c0+MOTION.blinkHold,o0=h0+MOTION.blinkOpen;
