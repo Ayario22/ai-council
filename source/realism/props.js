@@ -45,6 +45,35 @@ function sit(obj,x,y,z,height){
  obj.position.x+=x-c.x;obj.position.z+=z-c.z;obj.position.y+=y-box.min.y;
  return obj;
 }
+function fitWidth(obj,x,y,z,width){
+ let box=bounds(obj),size=box.getSize(new T.Vector3());
+ const span=Math.max(size.x,size.z);
+ if(width&&span>1e-4)obj.scale.multiplyScalar(width/span);
+ box=bounds(obj);const c=box.getCenter(new T.Vector3());
+ obj.position.x+=x-c.x;obj.position.z+=z-c.z;obj.position.y+=y-box.min.y;
+ return obj;
+}
+function hang(obj,x,y,z,ry,height){
+ obj.rotation.y=ry;
+ let box=bounds(obj),size=box.getSize(new T.Vector3());
+ if(height&&size.y>1e-4)obj.scale.multiplyScalar(height/size.y);
+ box=bounds(obj);const c=box.getCenter(new T.Vector3());
+ obj.position.x+=x-c.x;obj.position.y+=y-c.y;obj.position.z+=z-c.z;
+ return obj;
+}
+function hidePlaceholderLaptops(scene){
+ const go=()=>{
+  if(!document.body.classList.contains('real'))return setTimeout(go,80);
+  scene.traverse(o=>{
+   if(!o.isMesh||!o.geometry?.parameters)return;
+   if(o.geometry.parameters.width===.31&&o.geometry.parameters.height===.19){
+    let g=o;while(g.parent&&g.parent!==scene)g=g.parent;
+    if(g.parent===scene)g.visible=false;
+   }
+  });
+ };
+ go();
+}
 function extract(root,name){
  const src=root.getObjectByName(name);if(!src)return null;
  const g=new T.Group();g.add(cloneScene(src));
@@ -82,12 +111,18 @@ function waterFill(radius,height){
 async function load(path){return (await loader.loadAsync(path)).scene}
 
 export async function addProps(scene){
- const [frames,glasses,notepads,pens,carafe]=await Promise.all([
+ const [frames,glasses,notepads,pens,carafe,laptop,succulent,plant,gilt,modern,wood]=await Promise.all([
   load('./props/models/nameplate_frame.glb'),
   load('./props/models/mint_glass.glb'),
   load('./props/models/office_notepads.glb'),
   load('./props/models/stationery.glb'),
-  load('./props/models/chemistry_beakers.glb')
+  load('./props/models/chemistry_beakers.glb'),
+  load('./props/models/laptop.glb'),
+  load('./props/models/plant_succulent.glb'),
+  load('./props/models/plant_potted.glb'),
+  load('./props/models/wall_frame_gilt.glb'),
+  load('./props/models/wall_frame_modern.glb'),
+  load('./props/models/wall_frame_wood.glb')
  ]);
  polish(glasses);polish(carafe);
 
@@ -128,6 +163,26 @@ export async function addProps(scene){
 
  const jug=extract(carafe,'chemistry_set_beaker_large')||cloneScene(carafe);
  polish(jug);sit(jug,.02,TABLE_Y,-.18,.24);jug.add(waterFill(.042,.14));scene.add(jug);
+
+ for(const [id,x,z,tx,tz] of seated){
+  const face=Math.atan2(tx-x,tz-z);
+  const lx=x+Math.sin(face)*.56, lz=z+Math.cos(face)*.56;
+  const lap=cloneScene(laptop);
+  lap.rotation.y=face+Math.PI;
+  fitWidth(lap,lx,TABLE_Y,lz,.33);
+  scene.add(lap);
+ }
+ hidePlaceholderLaptops(scene);
+
+ const sucL=cloneScene(succulent);sit(sucL,-.68,TABLE_Y,1.48,.2);scene.add(sucL);
+ const sucR=cloneScene(succulent);sit(sucR,.68,TABLE_Y,-1.38,.2);scene.add(sucR);
+ const plantL=cloneScene(plant);sit(plantL,-3.35,0,-2.85,.78);scene.add(plantL);
+ const plantR=cloneScene(plant);sit(plantR,3.35,0,-2.85,.78);scene.add(plantR);
+
+ const artGilt=cloneScene(gilt);hang(artGilt,-2.18,1.88,-3.64,0,.52);scene.add(artGilt);
+ const artWood=cloneScene(wood);hang(artWood,2.18,1.88,-3.64,0,.48);scene.add(artWood);
+ const artModern=cloneScene(modern);hang(artModern,-4.12,1.88,2.15,Math.PI/2,.7);scene.add(artModern);
+ const artModernR=cloneScene(modern);hang(artModernR,4.12,1.88,2.15,-Math.PI/2,.7);scene.add(artModernR);
  return scene;
 }
 
