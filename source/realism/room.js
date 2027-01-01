@@ -117,14 +117,10 @@ function hideLegacyRoom(scene) {
 
 function scheduleHide(scene) {
   hideLegacyRoom(scene);
-  const tick = () => {
-    hideLegacyRoom(scene);
-    requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick);
   setTimeout(() => hideLegacyRoom(scene), 0);
   setTimeout(() => hideLegacyRoom(scene), 250);
   setTimeout(() => hideLegacyRoom(scene), 1200);
+  setTimeout(() => hideLegacyRoom(scene), 3000);
 }
 
 function addWindow(group, mats, x, y, z, w, h, axis = 'z') {
