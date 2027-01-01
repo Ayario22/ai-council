@@ -32,6 +32,24 @@ Compressed glTF/GLB (meshopt + WebP textures) for GitHub Pages.
 - **Chemistry Set** beakers, used as the water carafe, by Jiří Ptáček, Poly Haven.
   - Source: https://polyhaven.com/a/chemistry_set
   - License: CC0 1.0 Universal
+- **Classic Laptop** by Arrangemonk, Poly Haven.
+  - Source: https://polyhaven.com/a/classic_laptop
+  - License: CC0 1.0 Universal
+- **Potted Plant 04** by James Ray Cock, Poly Haven.
+  - Source: https://polyhaven.com/a/potted_plant_04
+  - License: CC0 1.0 Universal
+- **Potted Plant 02** by Rico Cilliers, Poly Haven.
+  - Source: https://polyhaven.com/a/potted_plant_02
+  - License: CC0 1.0 Universal
+- **Fancy Picture Frame 01** by Rob Tuytel and Rico Cilliers, Poly Haven.
+  - Source: https://polyhaven.com/a/fancy_picture_frame_01
+  - License: CC0 1.0 Universal
+- **Hanging Picture Frame 02** by James Ray Cock, Poly Haven.
+  - Source: https://polyhaven.com/a/hanging_picture_frame_02
+  - License: CC0 1.0 Universal
+- **Hanging Picture Frame 01** by James Ray Cock, Poly Haven.
+  - Source: https://polyhaven.com/a/hanging_picture_frame_01
+  - License: CC0 1.0 Universal
 - **meshopt decoder** from meshoptimizer / three.js examples.
   - Source: https://github.com/zeux/meshoptimizer
   - License: MIT
