@@ -11,15 +11,34 @@ const SEATS=[['chatgpt',-1.2,.72,.1,.25],['gemini',-1.22,-.55,0,-.35],['claude',
 function paint(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
 const wood=(a,b,w=512,h=1024)=>paint(w,h,(g)=>{g.fillStyle=a;g.fillRect(0,0,w,h);for(let i=0;i<520;i++){g.globalAlpha=rnd(.03,.2);g.strokeStyle=Math.random()<.5?b:'#000';g.lineWidth=rnd(.5,3);const x=rnd(0,w),k=rnd(4,26),p=rnd(0,6);g.beginPath();for(let y=0;y<=h;y+=24)g.lineTo(x+Math.sin(y*.006+p)*k,y);g.stroke()}});
 const city=()=>paint(512,768,(g,w,h)=>{const s=g.createLinearGradient(0,0,0,h);s.addColorStop(0,'#050b1c');s.addColorStop(.6,'#122544');s.addColorStop(1,'#3a2a2c');g.fillStyle=s;g.fillRect(0,0,w,h);for(let l=0;l<3;l++)for(let x=-10;x<w;){const bw=rnd(26,64),bh=rnd(.25,.72-l*.13)*h;g.fillStyle=['#0b1426','#0a101d','#070b14'][l];g.fillRect(x,h-bh,bw,bh);for(let a=x+4;a<x+bw-5;a+=7)for(let b=h-bh+6;b<h;b+=10)if(Math.random()<.34){g.fillStyle=pick(['#ffd28acc','#ffe9bd99','#9fd4ff88','#ffb35aaa']);g.fillRect(a,b,3.4,5)}x+=bw+rnd(0,6)}});
+const REALISM=[['room','initRoom'],['furniture','initFurniture'],['lighting','initLighting'],['props','initProps'],['camera','initCamera'],['characters','initCharacters']];
+async function realismPresent(){
+ const files=REALISM.map(([file])=>file),want=new Set(files.map(file=>file+'.js'));
+ if(!/\.github\.io$/i.test(location.hostname)){
+  try{
+   const res=await fetch(new URL('./realism/',import.meta.url),{cache:'no-store'});
+   if(res.ok){const text=await res.text(),hit=new Set(files.filter(file=>text.includes(file+'.js')));if(hit.size||/<a[\s>]/i.test(text))return hit}
+  }catch{}
+ }
+ try{
+  const res=await fetch('https://api.github.com/repos/Ayario22/ai-council/contents/source/realism?ref=main',{cache:'no-store'});
+  if(res.ok){const list=await res.json();if(Array.isArray(list))return new Set(list.filter(item=>item&&item.type==='file'&&want.has(item.name)).map(item=>item.name.slice(0,-3)))}
+ }catch{}
+ return null;
+}
 export async function animate(state){
  const canvas=document.querySelector('#stage'),R=new T.WebGLRenderer({canvas,antialias:devicePixelRatio<1.5,powerPreference:'high-performance'});
  R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.95;R.shadowMap.enabled=true;R.shadowMap.autoUpdate=false;
  const S=new T.Scene;S.background=new T.Color(0x07080b);S.fog=new T.Fog(0x0a0807,8,17);
  const pm=new T.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment,.05).texture;S.environmentIntensity=.2;
  const cam=new T.PerspectiveCamera(31,16/9,.1,40),home=V(0,1.66,4.1),homeT=V(0,1.06,-1.1),cp=home.clone(),ct=homeT.clone();
- // Optional realism modules. Missing files are ignored so other bots can land them independently.
- for(const [file,fn] of [['room','initRoom'],['furniture','initFurniture'],['lighting','initLighting'],['props','initProps'],['camera','initCamera'],['characters','initCharacters']]){
-  try{const mod=await import('./realism/'+file+'.js');const init=mod[fn]||mod.init;if(typeof init==='function')await init(S,R,cam)}catch(e){if(!/Failed to fetch|404|error loading dynamically imported module|Importing a module script failed/i.test(String(e&&e.message||e)))console.warn(file,e)}
+ // Optional realism modules. Skip files that are not on disk yet so missing imports never 404.
+ const present=await realismPresent();
+ for(const [file,fn] of REALISM){
+  if(present&&!present.has(file))continue;
+  const mod=await import('./realism/'+file+'.js').catch(()=>null);
+  if(!mod)continue;
+  try{const init=mod[fn]||mod.init;if(typeof init==='function')await init(S,R,cam)}catch{}
  }
  const M=(o)=>new T.MeshStandardMaterial(o),Lm=(o)=>new T.MeshLambertMaterial(o),box=(w,h,d,m,x,y,z,r=.01,p=S)=>{const e=new T.Mesh(new RoundedBoxGeometry(w,h,d,2,Math.min(r,w/2.01,h/2.01,d/2.01)),m);e.position.set(x,y,z);e.receiveShadow=true;p.add(e);return e},cyl=(a,b,h,m,x,y,z,p=S,n=28)=>{const e=new T.Mesh(new T.CylinderGeometry(a,b,h,n),m);e.position.set(x,y,z);p.add(e);return e};
  // room shell
