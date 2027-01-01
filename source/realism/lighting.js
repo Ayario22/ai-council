@@ -4,7 +4,6 @@ import * as T from 'three';
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
-import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {BokehPass} from 'three/addons/postprocessing/BokehPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
@@ -256,8 +255,8 @@ function detectTier() {
  const mobile = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 720;
  const cores = navigator.hardwareConcurrency || 8;
  const mem = navigator.deviceMemory || 8;
- if (mobile || cores <= 4 || mem <= 4) return 'low';
- if (cores <= 6 || mem <= 6 || devicePixelRatio > 2) return 'medium';
+ if (mobile || cores <= 2 || mem <= 2) return 'low';
+ if (cores <= 4 || mem <= 4 || devicePixelRatio > 2) return 'medium';
  return 'high';
 }
 
@@ -268,7 +267,7 @@ function shadowSize(tier) {
 function tuneLights(scene, renderer, tier) {
  const size = shadowSize(tier);
  renderer.shadowMap.enabled = true;
- renderer.shadowMap.type = T.PCFSoftShadowMap;
+ renderer.shadowMap.type = tier === 'low' ? T.PCFShadowMap : T.VSMShadowMap;
  scene.traverse((obj) => {
   if (!obj.isLight) return;
   if (obj.isSpotLight || obj.isDirectionalLight || obj.isPointLight) {
@@ -280,9 +279,10 @@ function tuneLights(scene, renderer, tier) {
       obj.shadow.map = null;
      }
     }
-    obj.shadow.bias = -0.00018;
-    obj.shadow.normalBias = 0.028;
-    obj.shadow.radius = tier === 'low' ? 2.2 : 4.5;
+    obj.shadow.bias = tier === 'low' ? -0.00025 : -0.00012;
+    obj.shadow.normalBias = 0.03;
+    obj.shadow.radius = tier === 'low' ? 2.4 : 7;
+    obj.shadow.blurSamples = tier === 'high' ? 16 : 8;
     if (obj.shadow.camera) {
      obj.shadow.camera.near = Math.max(0.35, obj.shadow.camera.near || 0.5);
      obj.shadow.camera.far = Math.min(14, Math.max(obj.shadow.camera.far || 10, 10));
@@ -291,9 +291,10 @@ function tuneLights(scene, renderer, tier) {
    } else if (tier === 'high' && obj.isDirectionalLight) {
     obj.castShadow = true;
     obj.shadow.mapSize.set(1024, 1024);
-    obj.shadow.bias = -0.0002;
+    obj.shadow.bias = -0.00015;
     obj.shadow.normalBias = 0.03;
-    obj.shadow.radius = 3.5;
+    obj.shadow.radius = 5;
+    obj.shadow.blurSamples = 8;
     obj.shadow.camera.near = 0.5;
     obj.shadow.camera.far = 16;
     obj.shadow.camera.left = -5;
@@ -330,7 +331,7 @@ export async function initLighting(scene, renderer, camera) {
  renderer.toneMapping = T.AgXToneMapping;
  renderer.toneMappingExposure = 1.02;
  renderer.shadowMap.enabled = true;
- renderer.shadowMap.type = T.PCFSoftShadowMap;
+ renderer.shadowMap.type = T.VSMShadowMap;
  renderer.shadowMap.autoUpdate = false;
 
  try {
