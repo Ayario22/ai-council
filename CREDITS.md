@@ -74,3 +74,16 @@ Compressed WebP PBR maps and a daylight skyline backplate in `art/room/`, used b
   - License: CC0 1.0 Universal
 
 Poly Haven license notes: https://polyhaven.com/license
+
+## Conference table and chairs
+
+Photoreal furniture maps live in `art/furniture/` and are applied by `source/realism/furniture.js`.
+
+| Asset | Maps used | Source | Author | License |
+| --- | --- | --- | --- | --- |
+| Smoked Walnut Veneer | base color, normal (GL), roughness, AO | https://polyhaven.com/a/smoked_walnut_veneer | Jenelle van Heerden | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Marble 012 | base color, normal (GL), roughness | https://ambientcg.com/a/Marble012 | ambientCG | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Leather 028 | base color, normal (GL), roughness | https://ambientcg.com/a/Leather028 | ambientCG | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Metal 032 | base color, normal (GL), roughness, metalness | https://ambientcg.com/a/Metal032 | ambientCG | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+
+The table and chair meshes are original geometry built for this scene. Texture files were resized to 1K or 2K and converted to WebP for the web.
