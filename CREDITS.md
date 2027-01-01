@@ -37,3 +37,22 @@ Compressed glTF/GLB (meshopt + WebP textures) for GitHub Pages.
   - License: MIT
 
 Poly Haven license notes: https://polyhaven.com/license
+
+## Room architecture
+
+Compressed WebP PBR maps and a daylight skyline backplate in `art/room/`, used by `source/realism/room.js`.
+
+- **Wood Floor** by Dimitrios Savva, Poly Haven. Boardroom floor (albedo, normal, ARM).
+  - Source: https://polyhaven.com/a/wood_floor
+  - License: CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)
+- **White Stucco** by Amal Kumar, Poly Haven. Walls, ceiling, and crown molding.
+  - Source: https://polyhaven.com/a/white_stucco
+  - License: CC0 1.0 Universal
+- **White Oak Veneer** by Jenelle van Heerden, Poly Haven. Wall panels, ceiling beams, and baseboards.
+  - Source: https://polyhaven.com/a/white_oak_veneer
+  - License: CC0 1.0 Universal
+- **Canary Wharf** HDRI by Andreas Mischok, Poly Haven. Daylight city skyline visible through the windows (tonemapped crop).
+  - Source: https://polyhaven.com/a/canary_wharf
+  - License: CC0 1.0 Universal
+
+Poly Haven license notes: https://polyhaven.com/license
