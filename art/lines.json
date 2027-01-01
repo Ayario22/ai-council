@@ -1,0 +1,126 @@
+{
+  "welcome": [
+    "boss",
+    "You're in charge. Give the room a job, or pull up a chair for a private word."
+  ],
+  "dino": [
+    "chatgpt",
+    "I'll take the build. Gemini, can you check the numbers before we commit?"
+  ],
+  "gemini": [
+    "gemini",
+    "Already on it. Give me the assumptions and I'll find the weak one."
+  ],
+  "grok": [
+    "grok",
+    "I see one already. We haven't heard the other side of the deal."
+  ],
+  "muse": [
+    "muse",
+    "Then let me tell their side of it. I can show you what they'll see first."
+  ],
+  "claude": [
+    "claude",
+    "Good. I'll bring the two sides together. Let's put the options on the wall."
+  ],
+  "director": [
+    "director",
+    "The screen is yours. Pick a desk, a window, or the finished work."
+  ],
+  "boss": [
+    "boss",
+    "You have the floor. Tell me what you want the room to hear."
+  ],
+  "chatgpt": [
+    "chatgpt",
+    "Just you and me. What are we building?"
+  ],
+  "privateGemini": [
+    "gemini",
+    "I'm listening. Which detail do you want me to check?"
+  ],
+  "privateClaude": [
+    "claude",
+    "You have my attention. Where do we start?"
+  ],
+  "privateGrok": [
+    "grok",
+    "All right. Which idea are we putting under pressure?"
+  ],
+  "privateMuse": [
+    "muse",
+    "Talk me through it. What should it feel like?"
+  ],
+  "local": [
+    "boss",
+    "We're working on this computer. Nothing leaves the room."
+  ],
+  "share": [
+    "director",
+    "Select the window you want on the big screen."
+  ],
+  "result": [
+    "director",
+    "It's on the wall. Tap the screen for a closer look."
+  ],
+  "watch": [
+    "director",
+    "Which desk do you want to watch?"
+  ],
+  "opening": [
+    "boss",
+    "A buyer walks in at midnight. We have one chance to show them the product. Who takes the lead?"
+  ],
+  "dealVisual": [
+    "muse",
+    "Show, don't tell. Give me one beautiful opening shot. Make them want to touch it."
+  ],
+  "dealBuild": [
+    "chatgpt",
+    "I say we let the buyer use it. One click, and they see what they're getting."
+  ],
+  "dealNumbers": [
+    "gemini",
+    "I'd open with evidence. Show one fact they can test themselves."
+  ],
+  "dealVote": [
+    "claude",
+    "You heard the pitches. Pick a lead. I'll get the others working on the gaps."
+  ],
+  "dealRisk": [
+    "grok",
+    "One problem. The buyer's network just went down. How do we handle the room?"
+  ],
+  "dealTeam": [
+    "claude",
+    "Good call. We'll bring the demonstration here, and keep the backup in reach."
+  ],
+  "dealWait": [
+    "grok",
+    "We can wait, but they might leave. Give them something they can try right now."
+  ],
+  "dealClose": [
+    "director",
+    "I've got your project on the wall. This one's yours to keep."
+  ],
+  "quiet": [
+    "boss",
+    "Understood. I'll hold the room."
+  ],
+  "agree": [
+    "boss",
+    "Let's hear the table."
+  ],
+  "handoff": [
+    "boss",
+    "We have a lead. Bring it home."
+  ],
+  "files": [
+    "director",
+    "The board is ready."
+  ],
+  "intro": [
+    "boss",
+    "Welcome to the council. Let's hear how you'd handle a new brief."
+  ]
+}
