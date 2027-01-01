@@ -44,7 +44,8 @@ export async function animate(state){
  // people
  const L=new GLTFLoader,TL=new T.TextureLoader,pic=(f,n=1)=>{const t=TL.load('./people/'+f);t.flipY=false;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(n,n);return t},weave=pic('weave.webp',28),people={},order=[];const chair=(x,z,ry)=>{const g=new T.Group;g.position.set(x,0,z);g.rotation.y=ry;S.add(g);box(.54,.1,.52,leather,0,.4,.02,.045,g);const b=box(.5,.6,.09,leather,0,.77,-.27,.045,g);b.rotation.x=-.1;b.castShadow=true;for(const s of [-1,1])box(.055,.05,.36,leather,s*.3,.63,-.02,.02,g);cyl(.03,.03,.3,metal,0,.2,0,g);cyl(.27,.29,.03,metal,0,.05,0,g)};
  const world={camera:home,lookAt(p){const sp=state.speaker&&people[state.speaker];if(sp===p){const to=people[state.to];return to&&to!==p?to.headPos:cam.position}if(sp){const lag=(state.since||0)+p.lag;return performance.now()>lag?sp.headPos:(p.last||cam.position)}
-   if(p.working&&p.lap)return p.lap;if(p.stand)return p.scan??=V(p.at.x*.4,1.2,1.5);return p.lap&&Math.sin(performance.now()/9000+p.n*2)>.1?p.lap:cam.position},someone(p){return pick(order.filter(o=>o!==p))||cam.position}};
+   if(p.working&&p.lap)return p.lap;if(p.stand)return p.scan??=V(p.at.x*.4,1.2,1.5);
+   const u=(performance.now()/1000+(p.n||0)*1.9+(p.seed||0)*.07)%12;if(u<4.2&&p.lap)return p.lap;if(u<8.1)return cam.position;const o=pick(order.filter(x=>x!==p));return o&&o.headPos?o.headPos:cam.position},someone(p){return pick(order.filter(o=>o!==p))||cam.position}};
  const load=async([id,x,z,tx,tz],n)=>{const g=await L.loadAsync('./people/'+id+'.json'),face=Math.atan2(tx-x,tz-z),stand=id==='director'||id==='boss';
   if(!stand)chair(x-Math.sin(face)*.02,z-Math.cos(face)*.02,face);const h=new Human(g,{id,n,bump:pic(id+'_bump.webp'),weave,at:V(x,0,z),face,stand,lag:rnd(140,620)});
   if(stand)shades(h);else{const d=V(Math.sin(face),0,Math.cos(face)),c=V(x,0,z).addScaledVector(d,.56);h.sc=laptop(id,c.x,c.z,face);h.lap=V(c.x,.9,c.z)}
