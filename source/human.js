@@ -77,7 +77,7 @@ function bindBones(B){
  }
 }
 // light goes a little way into real skin and comes back red; this is what stops faces looking like plastic
-function skin(m,bump){m.roughness=.5;m.envMapIntensity=.7;m.bumpMap=bump;m.bumpScale=1.5;m.onBeforeCompile=h=>{
+function skin(m,bump){m.roughness=.46;m.envMapIntensity=.52;m.bumpMap=bump;m.bumpScale=1.35;m.onBeforeCompile=h=>{
  h.fragmentShader=h.fragmentShader.replace('#include <lights_physical_pars_fragment>',T.ShaderChunk.lights_physical_pars_fragment.replace('vec3 irradiance = dotNL * directLight.color;','vec3 irradiance = dotNL * directLight.color; float ndl = dot( geometryNormal, directLight.direction ); vec3 soft = saturate( ( vec3( ndl ) + vec3( .42, .16, .09 ) ) / ( 1. + vec3( .42, .16, .09 ) ) ); reflectedLight.directDiffuse += max( soft - vec3( dotNL ), 0. ) * directLight.color * BRDF_Lambert( material.diffuseColor ) * vec3( 1., .62, .5 );'))
  .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor = clamp( roughnessFactor + ( texture2D( bumpMap, vBumpMapUv ).r - .5 ) * -.35, .3, .8 );')}}
 export class Human{
@@ -88,7 +88,7 @@ export class Human{
    if(x.isMesh){x.frustumCulled=false;x.castShadow=!/Lash|Brow|Teeth|Tongue|Eye/.test(x.material.name);x.receiveShadow=/Skin|Suit/.test(x.material.name);if(/Teeth|Tongue/.test(x.material.name))(this.mouth??=[]).push(x);const m=x.material;
     if(/Hair|Brow|Lash/.test(m.name)){m.transparent=false;m.alphaTest=m.name==='Hair'?.38:.3;m.side=T.DoubleSide;m.alphaToCoverage=true;m.depthWrite=true}
     if(m.name==='Eye'){m.transparent=true;m.roughness=.08;m.envMapIntensity=1.6}
-    if(m.name==='Skin')skin(m,o.bump);if(m.name==='Suit'){m.roughness=.8;m.envMapIntensity=.6;m.bumpMap=o.weave;m.bumpScale=.6}if(m.name==='Hair'){m.roughness=.5;m.envMapIntensity=.7;m.bumpMap=m.map;m.bumpScale=2.2}
+    if(m.name==='Skin')skin(m,o.bump);if(m.name==='Suit'){const suit=new T.MeshPhysicalMaterial({name:'Suit',map:m.map,color:m.color?m.color.clone():new T.Color(0x141418),roughness:.82,metalness:0,envMapIntensity:.32,bumpMap:o.weave,bumpScale:.72,roughnessMap:o.weave,sheen:.16,sheenRoughness:.78,sheenColor:new T.Color(0x2a2c31)});x.material=suit}if(m.name==='Hair'){m.roughness=.5;m.envMapIntensity=.7;m.bumpMap=m.map;m.bumpScale=2.2}
     if(x.morphTargetDictionary){ // faces move on the processor, only the points that change, so a small laptop keeps up
      const g=x.geometry=x.geometry.clone(),d=x.morphTargetDictionary,pos=g.attributes.position,n=pos.count,base=new Float32Array(n*3);for(let i=0;i<n;i++){base[i*3]=pos.getX(i);base[i*3+1]=pos.getY(i);base[i*3+2]=pos.getZ(i)}
      const at=new T.BufferAttribute(base.slice(),3).setUsage(T.DynamicDrawUsage),f={mesh:x,base,at,val:[],old:[],sets:[]};
