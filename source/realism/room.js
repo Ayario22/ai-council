@@ -151,8 +151,9 @@ function addWindow(group, mats, x, y, z, w, h, axis = 'z') {
   addF(w, frame, depth, 0, -h / 2 + frame / 2, 0);
   addF(frame, h, depth, -w / 2 + frame / 2, 0, 0);
   addF(frame, h, depth, w / 2 - frame / 2, 0, 0);
-  addF(0.028, h - frame * 2, depth * 0.7, 0, 0, 0.01);
-  addF(w - frame * 2, 0.028, depth * 0.7, 0, 0, 0.01);
+  addF(0.026, h - frame * 2, depth * 0.7, 0, 0, 0.01);
+  addF(w - frame * 2, 0.026, depth * 0.7, 0, h * 0.18, 0.01);
+  addF(w - frame * 2, 0.026, depth * 0.7, 0, -h * 0.22, 0.01);
   group.add(outer);
 }
 
@@ -191,22 +192,24 @@ export async function initRoom(scene, renderer) {
     });
 
   const metal = new T.MeshStandardMaterial({
-    color: 0x2a2c30,
-    metalness: 0.92,
-    roughness: 0.32,
-    envMapIntensity: 1.1,
+    color: 0x3a332c,
+    metalness: 0.88,
+    roughness: 0.28,
+    envMapIntensity: 1.25,
   });
   const glass = new T.MeshPhysicalMaterial({
-    color: 0xf4f7fb,
+    color: 0xffffff,
     metalness: 0,
-    roughness: 0.04,
-    transmission: 0.94,
-    thickness: 0.015,
-    ior: 1.52,
+    roughness: 0.02,
+    transmission: 1,
+    thickness: 0.008,
+    ior: 1.5,
     transparent: true,
     opacity: 1,
-    envMapIntensity: 1.35,
+    envMapIntensity: 0.42,
+    specularIntensity: 1,
     side: T.DoubleSide,
+    depthWrite: false,
   });
   const mats = { metal, glass };
 
@@ -262,10 +265,15 @@ export async function initRoom(scene, renderer) {
   addWindow(group, mats, leftX, winY, backInner + 0.01, winW, winH, 'z');
   addWindow(group, mats, rightX, winY, backInner + 0.01, winW, winH, 'z');
 
-  const panelH = 1.18;
-  addBox(group, 1.55, panelH, 0.03, oak(1.55, panelH), 0, 0.12 + panelH / 2, backInner + 0.02);
-  addBox(group, 0.72, 2.35, 0.03, oak(0.72, 2.35), -2.05, 1.55, backInner + 0.02);
-  addBox(group, 0.72, 2.35, 0.03, oak(0.72, 2.35), 2.05, 1.55, backInner + 0.02);
+  const panelH = 1.22;
+  const panelMat = oak(0.48, panelH);
+  for (let i = -2; i <= 2; i++) {
+    addBox(group, 0.46, panelH, 0.028, panelMat, i * 0.48, 0.14 + panelH / 2, backInner + 0.018);
+  }
+  addBox(group, 0.68, 2.42, 0.028, oak(0.68, 2.42), -2.05, 1.58, backInner + 0.018);
+  addBox(group, 0.68, 2.42, 0.028, oak(0.68, 2.42), 2.05, 1.58, backInner + 0.018);
+  const rail = oak(innerW, 0.04);
+  addBox(group, 3.9, 0.035, 0.04, rail, 0, 1.38, backInner + 0.03);
 
   const sideWinW = 1.7;
   const sideWinH = 2.2;
@@ -314,15 +322,15 @@ export async function initRoom(scene, renderer) {
   const viewMat = (map) =>
     new T.MeshBasicMaterial({ map, fog: false, toneMapped: true });
 
-  const backView = new T.Mesh(new T.PlaneGeometry(14, 4.6), viewMat(sky));
-  backView.position.set(0, 2.15, back - 3.4);
+  const backView = new T.Mesh(new T.PlaneGeometry(12.5, 4.2), viewMat(sky));
+  backView.position.set(0, 2.05, back - 2.15);
   group.add(backView);
-  const leftView = new T.Mesh(new T.PlaneGeometry(8.5, 4.4), viewMat(skyL));
-  leftView.position.set(-halfW - 3.1, 2.15, 0.4);
+  const leftView = new T.Mesh(new T.PlaneGeometry(7.2, 4.0), viewMat(skyL));
+  leftView.position.set(-halfW - 2.05, 2.05, 0.55);
   leftView.rotation.y = Math.PI / 2;
   group.add(leftView);
-  const rightView = new T.Mesh(new T.PlaneGeometry(8.5, 4.4), viewMat(skyR));
-  rightView.position.set(halfW + 3.1, 2.15, 0.4);
+  const rightView = new T.Mesh(new T.PlaneGeometry(7.2, 4.0), viewMat(skyR));
+  rightView.position.set(halfW + 2.05, 2.05, 0.55);
   rightView.rotation.y = -Math.PI / 2;
   group.add(rightView);
 
