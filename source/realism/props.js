@@ -179,10 +179,10 @@ export async function addProps(scene){
  const plantL=cloneScene(plant);sit(plantL,-3.35,0,-2.85,.78);scene.add(plantL);
  const plantR=cloneScene(plant);sit(plantR,3.35,0,-2.85,.78);scene.add(plantR);
 
- const artGilt=cloneScene(gilt);hang(artGilt,-2.18,1.88,-3.64,0,.52);scene.add(artGilt);
- const artWood=cloneScene(wood);hang(artWood,2.18,1.88,-3.64,0,.48);scene.add(artWood);
- const artModern=cloneScene(modern);hang(artModern,-4.12,1.88,2.15,Math.PI/2,.7);scene.add(artModern);
- const artModernR=cloneScene(modern);hang(artModernR,4.12,1.88,2.15,-Math.PI/2,.7);scene.add(artModernR);
+ const artGilt=cloneScene(gilt);hang(artGilt,-2.05,1.72,-3.56,0,.46);scene.add(artGilt);
+ const artWood=cloneScene(wood);hang(artWood,2.05,1.72,-3.56,Math.PI,.42);scene.add(artWood);
+ const artModern=cloneScene(modern);hang(artModern,-4.05,1.92,-1.9,Math.PI/2,.62);scene.add(artModern);
+ const artModernR=cloneScene(modern);hang(artModernR,4.05,1.92,-1.9,-Math.PI/2,.62);scene.add(artModernR);
  return scene;
 }
 
