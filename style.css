@@ -10,3 +10,4 @@
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 body.real #wall{clip-path:none;opacity:0}body.real .seat{border-radius:30%}body.real .seat:hover{background:none}
 #room:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at 50% 46%,transparent 52%,#000a 100%)}
+.note{pointer-events:none;margin:0;max-width:min(720px,92vw);padding:0 8px;color:#c3c1bc8c;font-size:10px;line-height:1.35;text-align:center;letter-spacing:.01em}

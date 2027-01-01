@@ -5,6 +5,7 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {Human,V,rnd,pick,clamp} from './human.js';
 import {lips} from './lips.js';
+import {dress,syncPortraits} from './portraits.js';
 const C={chatgpt:0x59d5ff,gemini:0xff5a36,claude:0xff8a4a,grok:0xdfeaff,muse:0xa46bff};
 const SEATS=[['chatgpt',-1.2,.72,.1,.25],['gemini',-1.22,-.55,0,-.35],['claude',0,-1.98,0,1],['grok',1.22,-.55,0,-.35],['muse',1.2,.72,-.1,.25],['director',-1.55,-2.75,-.3,3],['boss',1.55,-2.75,.3,3]];
 function paint(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
@@ -48,7 +49,7 @@ export async function animate(state){
    const u=(performance.now()/1000+(p.n||0)*1.9+(p.seed||0)*.07)%12;if(u<4.2&&p.lap)return p.lap;if(u<8.1)return cam.position;const o=pick(order.filter(x=>x!==p));return o&&o.headPos?o.headPos:cam.position},someone(p){return pick(order.filter(o=>o!==p))||cam.position}};
  const load=async([id,x,z,tx,tz],n)=>{const g=await L.loadAsync('./people/'+id+'.json'),face=Math.atan2(tx-x,tz-z),stand=id==='director'||id==='boss';
   if(!stand)chair(x-Math.sin(face)*.02,z-Math.cos(face)*.02,face);const h=new Human(g,{id,n,bump:pic(id+'_bump.webp'),weave,at:V(x,0,z),face,stand,lag:rnd(140,620)});
-  if(stand)shades(h);else{const d=V(Math.sin(face),0,Math.cos(face)),c=V(x,0,z).addScaledVector(d,.56);h.sc=laptop(id,c.x,c.z,face);h.lap=V(c.x,.9,c.z)}
+  if(stand)shades(h);else{const d=V(Math.sin(face),0,Math.cos(face)),c=V(x,0,z).addScaledVector(d,.56);h.sc=laptop(id,c.x,c.z,face);h.lap=V(c.x,.9,c.z);await dress(h,TL)}
   h.headPos=V(x,stand?1.68:1.25,z);people[id]=h;order.push(h);S.add(h.root)};
  const lens=new T.MeshPhysicalMaterial({color:0x040405,roughness:.06,metalness:.3,envMapIntensity:5,clearcoat:1});
  function shades(h){const hd=h.B.Head,e=h.B.LeftEye.position,g=new T.Group;g.position.set(0,e.y,e.z);hd.add(g);const sh=new T.Shape;sh.moveTo(-.026,.016);sh.lineTo(.025,.018);sh.quadraticCurveTo(.031,.016,.029,.004);sh.quadraticCurveTo(.022,-.022,.002,-.022);sh.quadraticCurveTo(-.022,-.022,-.026,.016);const geo=new T.ExtrudeGeometry(sh,{depth:.0025,bevelSize:.0015,bevelThickness:.0015,bevelSegments:2,curveSegments:14});
@@ -66,7 +67,7 @@ export async function animate(state){
  let last=performance.now(),acc=0,frames=0,mark=last,tick=0,tvAt=0;state.fps=0;
  const step=(now,force)=>{const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
   const sp=people[state.speaker];if(sp?.say){const c=sp.say.clock();state.later=state.later.filter(([at,o,k])=>c<at||(o.react(k),false))}
-  for(const h of order){h.working=state.active.has(h.id);h.update(dt,t,world);if(h.sc&&tick%20===0)h.sc.material.color.set(C[h.id]).multiplyScalar(h.working?.9+Math.random()*.25:.5)}
+  for(const h of order){h.working=state.active.has(h.id);h.update(dt,t,world);if(h.sc&&tick%20===0)h.sc.material.color.set(C[h.id]).multiplyScalar(h.working?.9+Math.random()*.25:.5)}syncPortraits(people);
   const fo=people[state.focus];const wantP=fo?fo.headPos.clone().add(V(Math.sin(fo.face),.1,Math.cos(fo.face)).multiplyScalar(1.25)).lerp(home,.25):home,wantT=fo?fo.headPos.clone().add(V(0,-.12,0)):homeT;cp.lerp(wantP,1-Math.exp(-dt*1.9));ct.lerp(wantT,1-Math.exp(-dt*2.3));
   cam.position.copy(cp).add(V(Math.sin(t*.21)*.035,Math.sin(t*.33)*.014,Math.sin(t*.17)*.03));cam.lookAt(ct);fl.intensity=1.45+Math.sin(t*9)*.05+Math.sin(t*23)*.04;
   if(now-tvAt>240){tvAt=now;tv.needsUpdate=true}R.shadowMap.needsUpdate=tick%5===0;R.render(S,cam);if(tick++%8===0)tags()};
