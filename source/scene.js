@@ -17,6 +17,10 @@ export async function animate(state){
  const S=new T.Scene;S.background=new T.Color(0x07080b);S.fog=new T.Fog(0x0a0807,8,17);
  const pm=new T.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment,.05).texture;S.environmentIntensity=.2;
  const cam=new T.PerspectiveCamera(31,16/9,.1,40),home=V(0,1.66,4.1),homeT=V(0,1.06,-1.1),cp=home.clone(),ct=homeT.clone();
+ // Optional realism modules. Missing files are ignored so other bots can land them independently.
+ for(const [file,fn] of [['room','initRoom'],['furniture','initFurniture'],['lighting','initLighting'],['props','initProps'],['camera','initCamera'],['characters','initCharacters']]){
+  try{const mod=await import('./realism/'+file+'.js');const init=mod[fn]||mod.init;if(typeof init==='function')await init(S,R,cam)}catch(e){if(!/Failed to fetch|404|error loading dynamically imported module|Importing a module script failed/i.test(String(e&&e.message||e)))console.warn(file,e)}
+ }
  const M=(o)=>new T.MeshStandardMaterial(o),Lm=(o)=>new T.MeshLambertMaterial(o),box=(w,h,d,m,x,y,z,r=.01,p=S)=>{const e=new T.Mesh(new RoundedBoxGeometry(w,h,d,2,Math.min(r,w/2.01,h/2.01,d/2.01)),m);e.position.set(x,y,z);e.receiveShadow=true;p.add(e);return e},cyl=(a,b,h,m,x,y,z,p=S,n=28)=>{const e=new T.Mesh(new T.CylinderGeometry(a,b,h,n),m);e.position.set(x,y,z);p.add(e);return e};
  // room shell
  const dark=wood('#21120b','#5b331b');dark.wrapS=dark.wrapT=T.RepeatWrapping;const panel=Lm({map:dark}),black=M({color:0x0c0c0e,roughness:.55}),brass=M({color:0xc89545,metalness:1,roughness:.3}),glow=new T.MeshBasicMaterial({color:new T.Color(3.2,1.75,.62)}),leather=M({color:0x100f10,roughness:.45}),metal=M({color:0x17181b,metalness:.75,roughness:.36});
