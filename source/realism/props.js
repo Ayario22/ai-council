@@ -4,7 +4,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 
 const SEATS=[['chatgpt',-1.2,.72,.1,.25],['gemini',-1.22,-.55,0,-.35],['claude',0,-1.98,0,1],['grok',1.22,-.55,0,-.35],['muse',1.2,.72,-.1,.25],['director',-1.55,-2.75,-.3,3],['boss',1.55,-2.75,.3,3]];
-const NAMES={chatgpt:'ChatGPT',gemini:'Gemini',claude:'Claude',grok:'Grok',muse:'Muse',director:'Display',boss:'Relay'};
+const NAMES={chatgpt:'ChatGPT',gemini:'Gemini',claude:'Claude',grok:'Grok',muse:'Muse'};
 const TABLE_Y=.77;
 const loader=new GLTFLoader();
 loader.setMeshoptDecoder(MeshoptDecoder);
@@ -128,8 +128,7 @@ export async function addProps(scene){
 
  const seated=SEATS.filter(([id])=>id!=='director'&&id!=='boss');
  const plateAt={
-  chatgpt:[-.52,1.18],gemini:[-.52,-.18],claude:[0,-1.12],grok:[.52,-.18],muse:[.52,1.18],
-  director:[-.38,-1.36],boss:[.38,-1.36]
+  chatgpt:[-.52,1.18],gemini:[-.52,-.18],claude:[0,-1.12],grok:[.52,-.18],muse:[.52,1.18]
  };
  const padAt={
   chatgpt:[-.42,.58,'office_notepads_yellow_pad',-.18],
@@ -143,10 +142,10 @@ export async function addProps(scene){
  };
  const penName={chatgpt:'stationery_supplies_pen_blue',gemini:'stationery_supplies_pen_red',claude:'stationery_supplies_pen_fancy',grok:'stationery_supplies_pencil_new_a',muse:'stationery_supplies_pen_blue'};
 
- for(const [id] of SEATS){
+ for(const [id] of seated){
   const plate=cloneScene(frames);paintName(plate,NAMES[id]);
   const [x,z]=plateAt[id];
-  plate.rotation.y=-Math.PI/2 + (id==='claude'||id==='director'||id==='boss'?0: (x<0? .12:-.12));
+  plate.rotation.y=-Math.PI/2 + (id==='claude'?0: (x<0? .12:-.12));
   sit(plate,x,TABLE_Y,z,.2);
   scene.add(plate);
  }
