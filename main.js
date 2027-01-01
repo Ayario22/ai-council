@@ -1,4 +1,4 @@
-import {animate} from './scene.js';
+import {animate} from './source/scene.js';
 window.council=()=>state;const $=s=>document.getElementById(s), state={active:new Set(),speaker:'',power:()=>0}, ids=['chatgpt','gemini','claude','grok','muse'],names=['ChatGPT','Gemini','Claude','Grok','Muse','Display','Relay'],colors=['#68dfff','#ffa34d','#ff8041','#eef5ff','#cb95ff','#ffca70','#ffca70'],all=[...ids,'director','boss'],name=id=>names[all.indexOf(id)]||'Council';
 let seat='',live=false,mute=false,playing,serial=0,ctx,controller,feed=null,result='',history=JSON.parse(localStorage.council||'[]'),lines={},timer,screen='home',status={};
 function el(tag,text,parent,cl=''){let e=document.createElement(tag);e.textContent=text;e.className=cl;parent.append(e);return e}
